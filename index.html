@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#16a34a" />
+<title>SehatKu — Asisten Olahraga & Sehat di Rumah</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<style>
+:root{
+  --green:#16a34a; --green-d:#15803d; --green-l:#dcfce7; --green-ll:#f0fdf4;
+  --orange:#f97316; --orange-l:#ffedd5;
+  --blue:#0ea5e9; --blue-l:#e0f2fe;
+  --purple:#8b5cf6; --purple-l:#ede9fe;
+  --pink:#ec4899; --yellow:#f59e0b;
+  --red:#ef4444; --red-l:#fee2e2;
+  --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#f6f8f7; --card:#ffffff;
+  --shadow:0 2px 12px rgba(16,24,40,.06); --shadow-lg:0 8px 30px rgba(16,24,40,.10);
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.5;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:88px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit;font-size:16px}
+h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.01em}
+.hidden{display:none!important}
+
+/* ---------- Header ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:var(--card);padding:14px 18px calc(14px);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;
+  padding-top:calc(14px + env(safe-area-inset-top))}
+.topbar .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--green),#22c55e);
+  display:grid;place-items:center;box-shadow:var(--shadow)}
+.topbar h1{font-size:19px}
+.topbar .sub{font-size:12px;color:var(--muted);font-weight:600}
+.topbar .spacer{flex:1}
+.chip-streak{display:flex;align-items:center;gap:5px;background:var(--orange-l);color:#c2410c;
+  padding:7px 12px;border-radius:999px;font-weight:800;font-size:13px}
+
+/* ---------- Screens ---------- */
+.screen{padding:16px 16px 8px;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.section-title{font-size:16px;margin:22px 4px 12px;display:flex;align-items:center;gap:8px}
+.section-title:first-child{margin-top:6px}
+
+/* ---------- Cards ---------- */
+.card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card.tight{padding:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* stat tiles */
+.stat{border-radius:16px;padding:14px;color:#fff;position:relative;overflow:hidden;min-height:96px;
+  display:flex;flex-direction:column;justify-content:space-between}
+.stat .lab{font-size:12px;font-weight:700;opacity:.95}
+.stat .val{font-size:26px;font-weight:800;line-height:1}
+.stat .unit{font-size:13px;font-weight:700;opacity:.9}
+.stat .ic{position:absolute;right:10px;top:10px;opacity:.28;font-size:34px}
+.st-green{background:linear-gradient(135deg,#16a34a,#22c55e)}
+.st-blue{background:linear-gradient(135deg,#0284c7,#38bdf8)}
+.st-orange{background:linear-gradient(135deg,#ea580c,#fb923c)}
+.st-purple{background:linear-gradient(135deg,#7c3aed,#a78bfa)}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--green);color:#fff;
+  font-weight:800;font-size:15px;padding:14px 18px;border-radius:14px;width:100%;box-shadow:var(--shadow);
+  transition:transform .08s}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--green-l);color:var(--green-d)}
+.btn.ghost{background:#f3f4f6;color:var(--ink)}
+.btn.orange{background:var(--orange)}
+.btn.sm{padding:10px 14px;font-size:14px;width:auto}
+.btn.pill{border-radius:999px}
+
+/* ---------- Forms ---------- */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.field input,.field select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;
+  background:#fff;outline:none;transition:border .15s}
+.field input:focus,.field select:focus{border-color:var(--green)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:calc(50% - 4px);border:1.5px solid var(--line);background:#fff;padding:12px 10px;border-radius:12px;
+  font-weight:700;font-size:14px;color:var(--muted);transition:.15s;text-align:center}
+.seg button.on{border-color:var(--green);background:var(--green-l);color:var(--green-d)}
+.seg.cols3 button{min-width:calc(33.33% - 6px)}
+
+/* ---------- Bottom nav ---------- */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card);border-top:1px solid var(--line);
+  display:flex;max-width:520px;margin:0 auto;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;color:var(--muted);
+  font-size:10.5px;font-weight:700;border-radius:12px}
+.nav button svg{width:24px;height:24px}
+.nav button.on{color:var(--green)}
+.nav button.on .navic{background:var(--green-l)}
+.navic{padding:5px 14px;border-radius:999px;transition:.15s}
+
+/* ---------- BMI gauge ---------- */
+.gauge-wrap{display:flex;flex-direction:column;align-items:center}
+.bmi-num{font-size:44px;font-weight:800;line-height:1}
+.bmi-cat{font-weight:800;padding:5px 14px;border-radius:999px;font-size:14px;margin-top:8px}
+.bmi-bar{height:14px;border-radius:999px;margin:16px 0 6px;width:100%;
+  background:linear-gradient(90deg,#38bdf8 0%,#22c55e 30%,#22c55e 45%,#f59e0b 62%,#f97316 78%,#ef4444 100%)}
+.bmi-bar-wrap{position:relative;width:100%}
+.bmi-pointer{position:absolute;top:-6px;width:4px;height:26px;background:var(--ink);border-radius:2px;
+  box-shadow:0 0 0 3px #fff;transition:left .4s ease}
+.scale-lab{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-weight:600;width:100%}
+
+/* ---------- Exercise ---------- */
+.ex-card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.ex-top{display:flex;align-items:center;gap:14px;padding:14px}
+.ex-anim{width:74px;height:74px;flex:0 0 74px;border-radius:14px;background:var(--green-ll);
+  display:grid;place-items:center;overflow:hidden;position:relative}
+.ex-anim svg{width:64px;height:64px}
+.ex-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:14px;background:#fff}
+.pf-b{animation:pfflip 2.6s steps(1,end) infinite}
+@keyframes pfflip{0%,49.9%{opacity:1}50%,100%{opacity:0}}
+.ex-anim.has-photo > svg{opacity:0}
+.ex-frames{display:flex;gap:10px;margin:2px 0 12px}
+.ex-frames figure{flex:1;margin:0;text-align:center}
+.ex-frames img{width:100%;height:130px;object-fit:cover;border-radius:12px;background:#fff;border:1px solid var(--line);display:block}
+.ex-frames figcaption{font-size:11px;color:var(--muted);font-weight:700;margin-top:5px}
+.ex-info{flex:1;min-width:0}
+.ex-info h4{font-size:15px}
+.ex-meta{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.ex-tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:6px}
+.ex-detail{padding:0 14px 14px;font-size:13.5px;color:#374151;border-top:1px dashed var(--line);margin-top:0;
+  display:none}
+.ex-card.open .ex-detail{display:block;padding-top:12px}
+.ex-detail ol{margin:6px 0 0;padding-left:18px}
+.ex-detail li{margin-bottom:4px}
+
+/* ---------- Meal ---------- */
+.meal-block{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.meal-block:last-child{border-bottom:none}
+.meal-ic{width:52px;height:52px;flex:0 0 52px;border-radius:14px;display:grid;place-items:center;background:var(--orange-l)}
+.meal-ic svg{width:40px;height:40px}
+.plate-svg{width:150px;height:150px;display:block;margin:0 auto}
+
+/* progress ring / bars */
+.prog-line{height:9px;background:#eef1f0;border-radius:999px;overflow:hidden;margin-top:8px}
+.prog-line > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--green),#22c55e);transition:width .5s}
+
+/* water */
+.water-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.glass{width:30px;height:38px;border-radius:5px 5px 9px 9px;border:2px solid var(--blue);position:relative;
+  overflow:hidden;background:#fff;cursor:pointer;transition:transform .1s}
+.glass:active{transform:scale(.9)}
+.glass.full{background:linear-gradient(180deg,#7dd3fc,#0ea5e9)}
+.glass.full::after{content:"";position:absolute;inset:0}
+
+/* checklist */
+.check-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.check-item:last-child{border-bottom:none}
+.check-box{width:28px;height:28px;border-radius:9px;border:2px solid var(--line);flex:0 0 28px;
+  display:grid;place-items:center;transition:.15s}
+.check-item.done .check-box{background:var(--green);border-color:var(--green)}
+.check-item.done .ci-text{text-decoration:line-through;color:var(--muted)}
+.ci-text{flex:1;font-weight:600;font-size:14.5px}
+.ci-emoji{font-size:22px}
+
+/* badges */
+.badge-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.badge{background:var(--card);border-radius:16px;padding:14px 8px;text-align:center;box-shadow:var(--shadow);
+  opacity:.4;filter:grayscale(1);transition:.3s}
+.badge.earned{opacity:1;filter:none}
+.badge .bemoji{font-size:34px;display:block}
+.badge .bname{font-size:11.5px;font-weight:800;margin-top:6px}
+.badge .bdesc{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* day pills */
+.day-scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.day-scroll::-webkit-scrollbar{display:none}
+.day-pill{flex:0 0 auto;min-width:54px;text-align:center;padding:9px 6px;border-radius:14px;background:#fff;
+  box-shadow:var(--shadow);font-weight:800;font-size:13px;position:relative;border:2px solid transparent}
+.day-pill small{display:block;font-size:9.5px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.day-pill.on{border-color:var(--green);background:var(--green-l);color:var(--green-d)}
+.day-pill.done::after{content:"✓";position:absolute;top:-6px;right:-4px;background:var(--green);color:#fff;
+  width:18px;height:18px;border-radius:50%;font-size:11px;display:grid;place-items:center;font-weight:800}
+.day-pill.rest{background:var(--blue-l)}
+
+/* quote */
+.quote{background:linear-gradient(135deg,#8b5cf6,#a78bfa);color:#fff;border-radius:var(--r);padding:20px;
+  box-shadow:var(--shadow-lg);margin-bottom:14px}
+.quote p{font-size:15.5px;font-weight:700;margin:0 0 6px;font-style:italic}
+.quote span{font-size:12px;opacity:.9;font-weight:600}
+
+/* chart */
+.chart-box{width:100%;height:200px;position:relative}
+svg.linechart{width:100%;height:100%;overflow:visible}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);z-index:99;
+  background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;font-size:14px;
+  box-shadow:var(--shadow-lg);opacity:0;transition:.3s;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(17,24,39,.55);z-index:80;display:none;align-items:flex-end;
+  justify-content:center;padding:0}
+.modal-bg.show{display:flex;animation:fade .2s}
+.modal{background:#fff;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));
+  width:100%;max-width:520px;animation:slideup .28s ease}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:none}}
+.modal h3{font-size:18px;margin-bottom:14px}
+.modal .grab{width:40px;height:4px;background:var(--line);border-radius:999px;margin:0 auto 16px}
+
+/* onboarding */
+.ob{padding:26px 22px;min-height:100vh;display:flex;flex-direction:column}
+.ob .hero{text-align:center;margin:10px 0 8px}
+.ob .hero .big{width:96px;height:96px;border-radius:26px;background:linear-gradient(135deg,var(--green),#22c55e);
+  display:grid;place-items:center;margin:0 auto 14px;box-shadow:var(--shadow-lg)}
+.ob h2{font-size:23px;text-align:center}
+.ob .lead{text-align:center;color:var(--muted);font-size:14px;margin:8px 0 20px}
+.ob .dots{display:flex;gap:6px;justify-content:center;margin:18px 0}
+.ob .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.ob .dots i.on{background:var(--green);width:22px;border-radius:999px}
+.feat{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:16px;padding:14px;
+  margin-bottom:10px;box-shadow:var(--shadow)}
+.feat .fic{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:grid;place-items:center;font-size:22px}
+.feat h4{font-size:15px}
+.feat p{font-size:12.5px;color:var(--muted);margin:2px 0 0}
+
+.helper{font-size:12px;color:var(--muted);margin-top:4px}
+.tiny{font-size:11.5px;color:var(--muted)}
+.center{text-align:center}
+.mt8{margin-top:8px}.mt16{margin-top:16px}
+.row-between{display:flex;justify-content:space-between;align-items:center}
+.pointer{cursor:pointer}
+.disclaimer{font-size:11px;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:14px;
+  padding:12px 14px;margin:8px 0 4px;line-height:1.5}
+
+/* ---------- Exercise SVG animations ---------- */
+.fig{transform-origin:50% 50%}
+.a-bob{animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.a-squat{animation:squat 1.6s ease-in-out infinite}
+@keyframes squat{0%,100%{transform:translateY(0)}50%{transform:translateY(14px) scaleY(.9)}}
+.a-armL{transform-origin:50px 34px;animation:swingA 1s ease-in-out infinite}
+.a-armR{transform-origin:50px 34px;animation:swingB 1s ease-in-out infinite}
+@keyframes swingA{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-150deg)}}
+@keyframes swingB{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(150deg)}}
+.a-legL{transform-origin:50px 62px;animation:legA 1s ease-in-out infinite}
+.a-legR{transform-origin:50px 62px;animation:legB 1s ease-in-out infinite}
+@keyframes legA{0%,100%{transform:rotate(10deg)}50%{transform:rotate(-24deg)}}
+@keyframes legB{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(24deg)}}
+.a-kneeL{transform-origin:50px 60px;animation:knee 0.8s ease-in-out infinite}
+.a-kneeR{transform-origin:50px 60px;animation:knee 0.8s ease-in-out infinite;animation-delay:.4s}
+@keyframes knee{0%,100%{transform:rotate(0)}50%{transform:rotate(-55deg)}}
+.a-pushup{transform-origin:50% 70%;animation:pushup 1.5s ease-in-out infinite}
+@keyframes pushup{0%,100%{transform:translateY(0)}50%{transform:translateY(9px)}}
+.a-crunch{transform-origin:20px 70px;animation:crunch 1.4s ease-in-out infinite}
+@keyframes crunch{0%,100%{transform:rotate(0)}50%{transform:rotate(-26deg)}}
+.a-bridge{transform-origin:50% 100%;animation:bridge 1.6s ease-in-out infinite}
+@keyframes bridge{0%,100%{transform:translateY(6px)}50%{transform:translateY(-4px)}}
+.a-calf{animation:calf 1s ease-in-out infinite}
+@keyframes calf{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.a-twist{transform-origin:50% 60%;animation:twist 1.4s ease-in-out infinite}
+@keyframes twist{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+.a-circle{transform-origin:50px 34px;animation:circ 1.4s linear infinite}
+@keyframes circ{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.a-jump{animation:jump 0.9s ease-in-out infinite}
+@keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
+.a-jjArmL{transform-origin:50px 32px;animation:jjArmL 0.7s ease-in-out infinite}
+.a-jjArmR{transform-origin:50px 32px;animation:jjArmR 0.7s ease-in-out infinite}
+@keyframes jjArmL{0%,100%{transform:rotate(60deg)}50%{transform:rotate(150deg)}}
+@keyframes jjArmR{0%,100%{transform:rotate(-60deg)}50%{transform:rotate(-150deg)}}
+.a-jjLegL{transform-origin:50px 60px;animation:jjLegL 0.7s ease-in-out infinite}
+.a-jjLegR{transform-origin:50px 60px;animation:jjLegR 0.7s ease-in-out infinite}
+@keyframes jjLegL{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(18deg)}}
+@keyframes jjLegR{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-18deg)}}
+.a-mtn{animation:mtn 0.6s ease-in-out infinite}
+@keyframes mtn{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gSkin" x1="0" y1="0" x2="0.4" y2="1">
+    <stop offset="0" stop-color="#ffd7b0"/><stop offset="1" stop-color="#eaa678"/></linearGradient>
+  <linearGradient id="gShirt" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#4ade80"/><stop offset=".55" stop-color="#22c55e"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+  <linearGradient id="gShort" x1="0" y1="0" x2="0.3" y2="1">
+    <stop offset="0" stop-color="#64748b"/><stop offset="1" stop-color="#1e293b"/></linearGradient>
+  <filter id="figsh" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="1.1" stdDeviation="1.3" flood-color="#134e2a" flood-opacity="0.30"/></filter>
+</defs></svg>
+<div class="toast" id="toast"></div>
+<div class="modal-bg" id="modalbg"><div class="modal" id="modal"></div></div>
+
+<script>
+/* ============================================================
+   SehatKu — Home Fitness & Nutrition Assistant (PWA, offline)
+   Single-file app. Data stored locally (localStorage).
+   ============================================================ */
+"use strict";
+
+/* ---------------- Utilities ---------------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const fmtDate=(iso)=>{const d=new Date(iso+"T00:00:00");return d.toLocaleDateString('id-ID',{day:'numeric',month:'short'});};
+const dayName=(iso)=>new Date(iso+"T00:00:00").toLocaleDateString('id-ID',{weekday:'long'});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function daysBetween(a,b){return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000);}
+function addDays(iso,n){const d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+
+let toastTimer;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200);}
+
+function haptic(){if(navigator.vibrate)navigator.vibrate(12);}
+
+/* ---------------- State ---------------- */
+const KEY="sehatku_v1";
+let S=null;
+function loadState(){try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null;}
+  if(!S)S={profile:null,weightLog:[],startDate:null,progress:{},water:{},badges:[],quoteIdx:0};
+  if(!S.weightLog)S.weightLog=[];if(!S.progress)S.progress={};if(!S.water)S.water={};if(!S.badges)S.badges=[];}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+
+/* ---------------- Health calculations ---------------- */
+function calcBMI(w,hCm){const h=hCm/100;return w/(h*h);}
+// Kemenkes RI IMT categories
+function bmiCategory(bmi){
+  if(bmi<17)   return {label:"Sangat Kurus",color:"#0ea5e9",bg:"#e0f2fe",tip:"Berat badan sangat kurang. Perlu penambahan berat badan bergizi."};
+  if(bmi<18.5) return {label:"Kurus",color:"#38bdf8",bg:"#e0f2fe",tip:"Berat badan kurang. Fokus makan bergizi & latihan kekuatan."};
+  if(bmi<=25.0)return {label:"Normal",color:"#16a34a",bg:"#dcfce7",tip:"Berat badan ideal. Pertahankan pola hidup sehat!"};
+  if(bmi<=27.0)return {label:"Gemuk",color:"#f59e0b",bg:"#fef3c7",tip:"Sedikit berlebih. Latihan rutin & atur porsi makan."};
+  return {label:"Obesitas",color:"#ef4444",bg:"#fee2e2",tip:"Berat berlebih. Program bertahap & konsisten akan sangat membantu."};
+}
+function bmiPointerPct(bmi){
+  // map 15..35 across bar
+  return clamp(((bmi-15)/(35-15))*100,2,98);
+}
+function idealWeightRange(hCm){const h=hCm/100;return[Math.round(18.5*h*h),Math.round(25*h*h)];}
+// Mifflin-St Jeor
+function calcBMR(g,w,hCm,age){return g==='pria'?(10*w+6.25*hCm-5*age+5):(10*w+6.25*hCm-5*age-161);}
+const ACT={sangat_ringan:1.2,ringan:1.375,sedang:1.55,aktif:1.725};
+function calcTDEE(bmr,act){return bmr*(ACT[act]||1.375);}
+function calorieTarget(tdee,goal){
+  if(goal==='turun')return Math.max(1200,Math.round((tdee-500)/10)*10);
+  if(goal==='naik') return Math.round((tdee+350)/10)*10;
+  return Math.round(tdee/10)*10;
+}
+function waterTarget(w){return clamp(Math.round(w*30/250),6,14);} // glasses of 250ml, 30ml/kg
+function macros(kcal,goal){
+  let p,c,f; // % of calories
+  if(goal==='turun'){p=.32;c=.38;f=.30;}
+  else if(goal==='naik'){p=.28;c=.47;f=.25;}
+  else{p=.25;c=.50;f=.25;}
+  return{protein:Math.round(kcal*p/4),carb:Math.round(kcal*c/4),fat:Math.round(kcal*f/9),pPct:Math.round(p*100),cPct:Math.round(c*100),fPct:Math.round(f*100)};
+}
+
+/* current & starting weight helpers */
+function currentWeight(){return S.weightLog.length?S.weightLog[S.weightLog.length-1].w:(S.profile?S.profile.weight:0);}
+function startWeight(){return S.weightLog.length?S.weightLog[0].w:(S.profile?S.profile.weight:0);}
+
+/* ---------------- Program day number ---------------- */
+function programDay(){ // 1..60
+  if(!S.startDate)return 1;
+  const d=daysBetween(S.startDate,todayISO())+1;
+  return clamp(d,1,60);
+}
+</script>
+<script id="data-lib">
+/* ================= SVG figure builders (3D-style character) ================= */
+const SK="url(#gSkin)", SH="url(#gShirt)", ST="url(#gShort)", HAIR="#3f2d23";
+function svgWrap(inner,extra=""){return `<svg viewBox="0 0 100 100" ${extra}>${inner}</svg>`;}
+// volumetric limb: solid rounded stroke + soft highlight for 3D feel
+function cap(x1,y1,x2,y2,col,w){
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`
+       +`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff" stroke-opacity=".30" stroke-width="${(w*0.32).toFixed(2)}" stroke-linecap="round" transform="translate(-0.5,-0.9)"/>`;
+}
+function shoe(x,y,dir){return `<ellipse cx="${(x+3*dir).toFixed(1)}" cy="${y}" rx="4.8" ry="2.7" fill="#111827"/>`;}
+function head3(cx,cy,r){r=r||8.2;
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${SK}"/>`
+   +`<path d="M${cx-r} ${cy-0.5} A${r} ${r} 0 0 1 ${cx+r} ${cy-0.5} Z" fill="${HAIR}"/>`
+   +`<circle cx="${cx-2.5}" cy="${cy+1.8}" r="1" fill="#2a1d16"/><circle cx="${cx+2.5}" cy="${cy+1.8}" r="1" fill="#2a1d16"/>`
+   +`<path d="M${cx-1.9} ${cy+4.5} Q${cx} ${cy+6} ${cx+1.9} ${cy+4.5}" stroke="#9a3412" stroke-width="0.9" fill="none" stroke-linecap="round"/>`;
+}
+function torso3(x1,y1,x2,y2,w){return cap(x1,y1,x2,y2,SH,w||13);}
+function floor(){return `<line x1="12" y1="87" x2="90" y2="87" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round"/>`;}
+const FS=`filter="url(#figsh)"`;
+
+function figStand(anim){ // 'jack','knee','jump','arm','bob'
+  if(anim==='jack'){
+    return svgWrap(`<g class="fig" ${FS}>
+      ${head3(50,19)}
+      ${torso3(50,28,50,53)}
+      <g class="a-jjArmL">${cap(50,32,37,23,SK,6)}${cap(37,23,30,14,SK,5)}</g>
+      <g class="a-jjArmR">${cap(50,32,63,23,SK,6)}${cap(63,23,70,14,SK,5)}</g>
+      <g class="a-jjLegL">${cap(50,53,42,71,ST,8.5)}${cap(42,71,37,85,SK,6)}${shoe(37,86,-1)}</g>
+      <g class="a-jjLegR">${cap(50,53,58,71,ST,8.5)}${cap(58,71,63,85,SK,6)}${shoe(63,86,1)}</g>
+    </g>`);
+  }
+  if(anim==='knee'){
+    return svgWrap(`<g class="fig a-bob" ${FS}>
+      ${head3(50,18)}
+      ${torso3(50,27,50,52)}
+      <g class="a-armL">${cap(50,31,40,43,SK,6)}${cap(40,43,36,53,SK,5)}</g>
+      <g class="a-armR">${cap(50,31,60,43,SK,6)}${cap(60,43,64,53,SK,5)}</g>
+      <g class="a-kneeL">${cap(50,53,47,73,ST,8.5)}${cap(47,73,46,85,SK,6)}${shoe(46,86,-1)}</g>
+      <g class="a-kneeR">${cap(50,53,53,73,ST,8.5)}${cap(53,73,54,85,SK,6)}${shoe(54,86,1)}</g>
+    </g>`);
+  }
+  if(anim==='jump'){
+    return svgWrap(`<g class="fig a-jump" ${FS}>
+      ${head3(50,20)}
+      ${torso3(50,29,50,52)}
+      ${cap(50,32,38,22,SK,6)}${cap(38,22,33,13,SK,5)}
+      ${cap(50,32,62,22,SK,6)}${cap(62,22,67,13,SK,5)}
+      ${cap(50,52,44,69,ST,8.5)}${cap(44,69,42,81,SK,6)}${shoe(42,82,-1)}
+      ${cap(50,52,56,69,ST,8.5)}${cap(56,69,58,81,SK,6)}${shoe(58,82,1)}
+    </g>`);
+  }
+  if(anim==='arm'){ // arm circles / twist / rows / curls / press
+    return svgWrap(`<g class="fig" ${FS}>
+      ${head3(50,20)}
+      <g class="a-twist">${torso3(50,29,50,54)}
+        <g class="a-circle">${cap(50,32,37,26,SK,6)}${cap(37,26,32,17,SK,5)}</g>
+        <g class="a-circle" style="animation-delay:.18s">${cap(50,32,63,26,SK,6)}${cap(63,26,68,17,SK,5)}</g>
+      </g>
+      ${cap(50,54,44,72,ST,8.5)}${cap(44,72,43,85,SK,6)}${shoe(43,86,-1)}
+      ${cap(50,54,56,72,ST,8.5)}${cap(56,72,57,85,SK,6)}${shoe(57,86,1)}
+    </g>`);
+  }
+  // default march / bob
+  return svgWrap(`<g class="fig a-bob" ${FS}>
+    ${head3(50,20)}
+    ${torso3(50,29,50,54)}
+    <g class="a-armL">${cap(50,32,40,47,SK,6)}${cap(40,47,38,59,SK,5)}</g>
+    <g class="a-armR">${cap(50,32,60,47,SK,6)}${cap(60,47,62,59,SK,5)}</g>
+    <g class="a-legL">${cap(50,54,44,72,ST,8.5)}${cap(44,72,43,85,SK,6)}${shoe(43,86,-1)}</g>
+    <g class="a-legR">${cap(50,54,56,72,ST,8.5)}${cap(56,72,57,85,SK,6)}${shoe(57,86,1)}</g>
+  </g>`);
+}
+function figSquat(){
+  return svgWrap(`<g class="fig a-squat" ${FS}>
+    ${head3(50,20)}
+    ${torso3(50,28,50,49)}
+    ${cap(50,31,62,34,SK,6)}${cap(62,34,73,33,SK,5)}
+    ${cap(50,31,60,37,SK,6)}${cap(60,37,71,37,SK,5)}
+    ${cap(50,49,37,60,ST,9)}${cap(37,60,41,80,SK,6)}${shoe(42,82,1)}
+    ${cap(50,49,63,60,ST,9)}${cap(63,60,59,80,SK,6)}${shoe(58,82,-1)}
+  </g>`);
+}
+function figHoriz(anim){ // pushup / plank / dips / superman / birddog / mtn
+  const cls=anim==='pushup'?'a-pushup':(anim==='mtn'?'a-mtn':'');
+  return svgWrap(`<g class="fig ${cls}" ${FS}>
+    ${floor()}
+    ${head3(23,45)}
+    ${torso3(30,49,68,58,13)}
+    ${cap(35,51,33,74,SK,6)}
+    ${cap(49,54,47,74,SK,6)}
+    ${cap(68,58,80,70,ST,8.5)}${cap(80,70,90,80,SK,6)}
+    ${cap(68,58,78,73,ST,8.5)}${cap(78,73,88,83,SK,6)}
+  </g>`);
+}
+function figCrunch(){
+  return svgWrap(`<g class="fig" ${FS}>
+    ${floor()}
+    ${cap(58,80,64,63,ST,9)}${cap(64,63,79,72,SK,6)}${shoe(81,74,1)}
+    ${cap(58,80,53,63,ST,9)}${cap(53,63,67,71,SK,6)}
+    <g class="a-crunch">
+      ${torso3(24,76,52,78,12)}
+      ${cap(31,76,41,64,SK,6)}
+      ${head3(20,68,7)}
+    </g>
+  </g>`);
+}
+function figBridge(){
+  return svgWrap(`<g class="fig" ${FS}>
+    ${floor()}
+    <g class="a-bridge">
+      ${head3(25,62,7)}
+      <path d="M31 64 Q52 33 70 62" stroke="${SH}" stroke-width="12.5" fill="none" stroke-linecap="round"/>
+      <path d="M31 64 Q52 33 70 62" stroke="#ffffff" stroke-opacity=".22" stroke-width="4" fill="none" stroke-linecap="round" transform="translate(0,-1)"/>
+      ${cap(70,62,73,83,SK,7)}${shoe(73,85,1)}
+      ${cap(31,64,27,76,SK,6)}
+    </g>
+  </g>`);
+}
+function figCalf(){
+  return svgWrap(`<g class="fig a-calf" ${FS}>
+    ${head3(50,18)}
+    ${torso3(50,27,50,52)}
+    ${cap(50,30,38,41,SK,6)}${cap(50,30,62,41,SK,6)}
+    ${cap(50,53,45,73,ST,8.5)}${cap(45,73,45,84,SK,6)}
+    ${cap(50,53,55,73,ST,8.5)}${cap(55,73,55,84,SK,6)}
+    <ellipse cx="44" cy="87" rx="5.2" ry="2.5" fill="#111827"/><ellipse cx="56" cy="87" rx="5.2" ry="2.5" fill="#111827"/>
+  </g>`);
+}
+function figLunge(){
+  return svgWrap(`<g class="fig a-squat" ${FS}>
+    ${head3(44,19)}
+    ${torso3(44,28,46,50)}
+    ${cap(45,31,34,40,SK,6)}${cap(45,31,56,40,SK,6)}
+    ${cap(46,50,34,62,ST,9)}${cap(34,62,34,82,SK,6)}${shoe(33,84,-1)}
+    ${cap(46,50,64,64,ST,9)}${cap(64,64,79,80,SK,6)}${shoe(81,82,1)}
+  </g>`);
+}
+function figRest(){
+  return svgWrap(`<g class="fig"><circle cx="50" cy="50" r="30" fill="#e0f2fe"/>
+    <text x="50" y="60" font-size="34" text-anchor="middle">🛌</text></g>`);
+}
+function exSVG(a){
+  switch(a){
+    case 'jack':return figStand('jack');
+    case 'knee':case 'march':case 'jog':return figStand('knee');
+    case 'jump':case 'burpee':return figStand('jump');
+    case 'arm':case 'twist':case 'rows':case 'curls':case 'press':return figStand('arm');
+    case 'squat':case 'wallsit':case 'stepup':case 'chair':return figSquat();
+    case 'lunge':return figLunge();
+    case 'pushup':case 'plank':case 'dips':case 'superman':case 'birddog':return figHoriz('pushup');
+    case 'mtn':return figHoriz('mtn');
+    case 'crunch':case 'situp':case 'leg':return figCrunch();
+    case 'bridge':return figBridge();
+    case 'calf':return figCalf();
+    case 'rest':return figRest();
+    default:return figStand('bob');
+  }
+}
+
+/* ================= Exercise library ================= */
+// dur: seconds label; reps: text; anim: svg key; eq:'tanpa'|'alat'
+const EX = {
+  warmup_march:{n:"Jalan di Tempat",anim:"march",eq:"tanpa",tag:"Pemanasan",cat:"Pemanasan",meta:"1–2 menit",
+    steps:["Berdiri tegak, ayunkan lengan santai.","Angkat lutut bergantian setinggi pinggang.","Jaga napas teratur, tersenyum 🙂"]},
+  warmup_arm:{n:"Putaran Lengan",anim:"arm",eq:"tanpa",tag:"Pemanasan",cat:"Pemanasan",meta:"30 dtk × 2",
+    steps:["Rentangkan kedua lengan ke samping.","Putar perlahan ke depan 15 detik.","Balik arah ke belakang 15 detik."]},
+  warmup_twist:{n:"Putar Pinggang",anim:"twist",eq:"tanpa",tag:"Pemanasan",cat:"Pemanasan",meta:"30 dtk",
+    steps:["Kaki selebar bahu, tangan di pinggang.","Putar badan ke kiri dan kanan perlahan.","Rasakan regangan di pinggang."]},
+  jack:{n:"Jumping Jack",anim:"jack",eq:"tanpa",tag:"Kardio",cat:"Kardio",meta:"30–45 dtk",
+    steps:["Mulai berdiri, kaki rapat, tangan di samping.","Lompat sambil buka kaki & angkat tangan ke atas.","Lompat kembali ke posisi awal. Ulangi cepat."]},
+  highknee:{n:"High Knees",anim:"knee",eq:"tanpa",tag:"Kardio",cat:"Kardio",meta:"30 dtk",
+    steps:["Lari di tempat sambil angkat lutut setinggi mungkin.","Ayun lengan mengikuti gerakan.","Jaga punggung tegak & perut kencang."]},
+  jog:{n:"Lari di Tempat",anim:"jog",eq:"tanpa",tag:"Kardio",cat:"Kardio",meta:"1 menit",
+    steps:["Lari ringan di tempat.","Pijakan lembut pada ujung kaki.","Atur napas, jangan tahan napas."]},
+  mtn:{n:"Mountain Climber",anim:"mtn",eq:"tanpa",tag:"Kardio",cat:"Kardio",meta:"30 dtk",
+    steps:["Posisi plank, tangan di bawah bahu.","Tarik lutut ke dada bergantian dengan cepat.","Jaga pinggul tetap rendah & stabil."]},
+  burpee:{n:"Burpee (Modifikasi)",anim:"burpee",eq:"tanpa",tag:"Kardio",cat:"Kardio",meta:"8–12×",
+    steps:["Jongkok, letakkan tangan di lantai.","Lempar kaki ke belakang ke posisi plank.","Tarik kaki kembali & lompat kecil ke atas."]},
+  squat:{n:"Squat",anim:"squat",eq:"tanpa",tag:"Kaki",cat:"Kekuatan",meta:"12–15×",
+    steps:["Kaki selebar bahu, ujung kaki sedikit keluar.","Turun seperti mau duduk, dada tetap tegak.","Dorong tumit untuk berdiri kembali."]},
+  lunge:{n:"Lunge",anim:"lunge",eq:"tanpa",tag:"Kaki",cat:"Kekuatan",meta:"10× / kaki",
+    steps:["Langkah satu kaki ke depan.","Turunkan lutut belakang mendekati lantai.","Dorong kembali & ganti kaki."]},
+  wallsit:{n:"Wall Sit",anim:"wallsit",eq:"tanpa",tag:"Kaki",cat:"Kekuatan",meta:"30–45 dtk",
+    steps:["Sandarkan punggung ke dinding.","Turun sampai paha sejajar lantai (seperti duduk).","Tahan posisi, perut kencang."]},
+  calf:{n:"Calf Raise",anim:"calf",eq:"tanpa",tag:"Betis",cat:"Kekuatan",meta:"20×",
+    steps:["Berdiri tegak.","Angkat tumit setinggi mungkin (jinjit).","Turun perlahan. Ulangi."]},
+  pushup:{n:"Push Up",anim:"pushup",eq:"tanpa",tag:"Dada/Lengan",cat:"Kekuatan",meta:"8–15×",
+    steps:["Posisi plank, tangan selebar bahu.","Turunkan dada mendekati lantai.","Dorong kembali ke atas. (Pemula: lutut menempel)"]},
+  dips:{n:"Tricep Dips (Kursi)",anim:"dips",eq:"alat",tag:"Lengan",cat:"Kekuatan",meta:"10–12×",
+    steps:["Duduk di tepi kursi kokoh, tangan pegang tepi.","Geser pinggul ke depan, turunkan badan.","Dorong kembali dengan tenaga lengan belakang."]},
+  plank:{n:"Plank",anim:"plank",eq:"tanpa",tag:"Perut",cat:"Inti",meta:"20–45 dtk",
+    steps:["Tumpu pada siku & ujung kaki.","Tubuh lurus dari kepala sampai tumit.","Kencangkan perut, jangan turunkan pinggul."]},
+  crunch:{n:"Crunch",anim:"crunch",eq:"tanpa",tag:"Perut",cat:"Inti",meta:"15×",
+    steps:["Berbaring, lutut ditekuk.","Angkat bahu ke arah lutut, hembuskan napas.","Turun perlahan tanpa menghentak."]},
+  bridge:{n:"Glute Bridge",anim:"bridge",eq:"tanpa",tag:"Bokong/Pinggang",cat:"Inti",meta:"15×",
+    steps:["Berbaring, lutut ditekuk, telapak kaki di lantai.","Angkat pinggul hingga badan lurus.","Remas otot bokong di atas, turun perlahan."]},
+  superman:{n:"Superman",anim:"superman",eq:"tanpa",tag:"Punggung",cat:"Inti",meta:"12×",
+    steps:["Telungkup, lengan lurus ke depan.","Angkat tangan & kaki bersamaan.","Tahan 2 detik, turun perlahan."]},
+  birddog:{n:"Bird Dog",anim:"birddog",eq:"tanpa",tag:"Inti/Keseimbangan",cat:"Inti",meta:"10× / sisi",
+    steps:["Posisi merangkak.","Luruskan tangan kanan & kaki kiri bersamaan.","Tahan, ganti sisi. Jaga perut kencang."]},
+  rows:{n:"Row Botol Air",anim:"rows",eq:"alat",tag:"Punggung",cat:"Kekuatan",meta:"12×",
+    steps:["Pegang botol air / tas berisi di tiap tangan.","Bungkuk sedikit, tarik siku ke belakang.","Remas tulang belikat, turunkan perlahan."]},
+  curls:{n:"Bicep Curl Botol",anim:"curls",eq:"alat",tag:"Lengan",cat:"Kekuatan",meta:"12×",
+    steps:["Pegang botol air / dumbbell rumahan.","Tekuk siku angkat ke bahu.","Turunkan perlahan, jaga siku diam."]},
+  press:{n:"Shoulder Press Botol",anim:"press",eq:"alat",tag:"Bahu",cat:"Kekuatan",meta:"12×",
+    steps:["Pegang botol setinggi bahu.","Dorong lurus ke atas kepala.","Turunkan perlahan ke bahu."]},
+  stepup:{n:"Step Up (Kursi/Tangga)",anim:"stepup",eq:"alat",tag:"Kaki",cat:"Kekuatan",meta:"10× / kaki",
+    steps:["Gunakan anak tangga / kursi kokoh.","Naik dengan satu kaki, tegakkan badan.","Turun perlahan, ganti kaki."]},
+  // cooldown
+  cd_stretch:{n:"Peregangan Menyeluruh",anim:"twist",eq:"tanpa",tag:"Pendinginan",cat:"Pendinginan",meta:"3–5 menit",
+    steps:["Regangkan leher, bahu, dan lengan.","Sentuh jari kaki perlahan (paha belakang).","Tarik napas dalam, rilekskan seluruh tubuh."]},
+};
+
+/* ============ Real demonstration photos (free-exercise-db, public domain) ============ */
+const IMG_BASE="https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/";
+const IMG_RAW="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
+// map internal exercise id -> dataset folder id (null = pakai ilustrasi SVG saja)
+const EX_IMG={
+  warmup_march:null, warmup_arm:null, warmup_twist:null,
+  jack:null, highknee:null, jog:null, burpee:null,
+  mtn:"Mountain_Climbers",
+  squat:"Bodyweight_Squat",
+  lunge:"Bodyweight_Walking_Lunge",
+  wallsit:"Wall_Sit",
+  calf:"Standing_Calf_Raises",
+  pushup:"Pushups",
+  dips:"Bench_Dips",
+  plank:"Plank",
+  crunch:"Crunches",
+  bridge:"Barbell_Glute_Bridge",
+  superman:"Superman",
+  birddog:"Bird_Dog",
+  rows:"Bent_Over_Two-Dumbbell_Row",
+  curls:"Alternate_Hammer_Curl",
+  press:"Arnold_Dumbbell_Press",
+  stepup:"Barbell_Step_Ups",
+  cd_stretch:null,
+};
+function exPhoto(id,n){const f=EX_IMG[id];return f?`${IMG_BASE}${f}/${n}.jpg`:null;}
+function exPhotoRaw(id,n){const f=EX_IMG[id];return f?`${IMG_RAW}${f}/${n}.jpg`:null;}
+
+/* ================= Meal library (Indonesian) ================= */
+// icon svg keys
+function foodSVG(k){
+  const t={rice:"🍚",chicken:"🍗",fish:"🐟",egg:"🥚",tempe:"🍢",veg:"🥦",fruit:"🍎",milk:"🥛",
+    oat:"🥣",bread:"🍞",salad:"🥗",soup:"🍲",nuts:"🥜",banana:"🍌",water:"💧",sweetpotato:"🍠",
+    tofu:"⬜",avocado:"🥑",yogurt:"🍶",corn:"🌽"}[k]||"🍽️";
+  return `<span style="font-size:34px">${t}</span>`;
+}
+const BREAKFAST=[
+  {ic:"oat",n:"Oatmeal + pisang + kacang",d:"Oat 40g, pisang, 1 sdm selai kacang",cal:320},
+  {ic:"egg",n:"Telur rebus + roti gandum",d:"2 telur rebus, 2 lembar roti gandum, tomat",cal:340},
+  {ic:"rice",n:"Nasi merah + telur + sayur",d:"Nasi merah, telur dadar, tumis sayur",cal:380},
+  {ic:"milk",n:"Smoothie buah + susu",d:"Pisang, bayam, susu rendah lemak, oat",cal:300},
+  {ic:"sweetpotato",n:"Ubi rebus + telur",d:"Ubi 150g, 2 telur rebus, buah potong",cal:330},
+  {ic:"bread",n:"Roti gandum + alpukat",d:"2 roti gandum, alpukat, telur ceplok",cal:360},
+];
+const LUNCH=[
+  {ic:"chicken",n:"Nasi + ayam bakar + sayur",d:"Nasi, dada ayam bakar, cah kangkung",cal:520},
+  {ic:"fish",n:"Nasi + ikan + lalapan",d:"Nasi, ikan kembung/lele, lalapan + sambal",cal:500},
+  {ic:"tempe",n:"Nasi + tempe/tahu + sayur",d:"Nasi merah, tempe bacem, sayur asem",cal:480},
+  {ic:"soup",n:"Soto ayam + nasi",d:"Soto ayam, nasi, tauge, telur",cal:510},
+  {ic:"egg",n:"Nasi + pepes + tumis",d:"Nasi, pepes ikan/tahu, tumis buncis",cal:490},
+  {ic:"chicken",n:"Nasi + capcay + ayam",d:"Nasi, capcay sayur, suwir ayam",cal:500},
+];
+const DINNER=[
+  {ic:"fish",n:"Nasi merah + ikan kukus",d:"Nasi merah kecil, ikan kukus, brokoli",cal:430},
+  {ic:"salad",n:"Salad ayam + kentang",d:"Dada ayam, selada, tomat, kentang rebus",cal:400},
+  {ic:"soup",n:"Sup ayam + nasi kecil",d:"Sup ayam sayur, nasi porsi kecil",cal:410},
+  {ic:"tofu",n:"Tumis tahu + sayur + nasi",d:"Tahu, brokoli, wortel, nasi merah kecil",cal:420},
+  {ic:"egg",n:"Omelet sayur + ubi",d:"Omelet isi sayur, ubi/kentang rebus",cal:390},
+  {ic:"chicken",n:"Nasi + ayam suwir + capcay",d:"Nasi kecil, ayam suwir, capcay",cal:430},
+];
+const SNACK=[
+  {ic:"fruit",n:"Buah potong",d:"Apel / pepaya / jeruk (1 porsi)",cal:90},
+  {ic:"yogurt",n:"Yogurt + granola",d:"Yogurt plain, sedikit granola/buah",cal:150},
+  {ic:"nuts",n:"Segenggam kacang",d:"Almond / kacang tanah panggang",cal:160},
+  {ic:"banana",n:"Pisang + susu",d:"1 pisang, susu rendah lemak",cal:170},
+  {ic:"corn",n:"Jagung rebus",d:"1 buah jagung rebus",cal:120},
+];
+
+/* ================= Motivational quotes ================= */
+const QUOTES=[
+  {q:"Sedikit demi sedikit, lama-lama menjadi bukit. Konsistensi mengalahkan intensitas.",a:"SehatKu"},
+  {q:"Tubuh yang kamu inginkan dibangun dari kebiasaan yang kamu jalani hari ini.",a:"SehatKu"},
+  {q:"Tidak harus sempurna, cukup lebih baik dari kemarin.",a:"SehatKu"},
+  {q:"Keringat hari ini adalah senyummu esok hari.",a:"SehatKu"},
+  {q:"Bergeraklah, karena tubuhmu dirancang untuk aktif.",a:"SehatKu"},
+  {q:"Satu latihan tidak akan mengubah segalanya, tapi melewatkannya juga tidak. Tetap jalan!",a:"SehatKu"},
+  {q:"Kesehatan adalah investasi, bukan pengeluaran.",a:"SehatKu"},
+  {q:"Mulai dari yang kecil, mulai dari sekarang, mulai dari dirimu.",a:"SehatKu"},
+];
+
+/* ================= Badges ================= */
+const BADGES=[
+  {id:"start",e:"🚀",n:"Langkah Pertama",d:"Mulai program"},
+  {id:"w1",e:"🔥",n:"3 Hari Beruntun",d:"Streak 3 hari"},
+  {id:"w2",e:"⚡",n:"Seminggu Kuat",d:"Streak 7 hari"},
+  {id:"w3",e:"💎",n:"Konsisten",d:"Streak 14 hari"},
+  {id:"w30",e:"👑",n:"Sebulan Hebat",d:"Streak 30 hari"},
+  {id:"work10",e:"💪",n:"10 Latihan",d:"Selesai 10 sesi"},
+  {id:"work30",e:"🏆",n:"30 Latihan",d:"Selesai 30 sesi"},
+  {id:"water",e:"💧",n:"Terhidrasi",d:"Target air tercapai"},
+  {id:"weigh5",e:"📈",n:"Rajin Timbang",d:"Catat berat 5×"},
+  {id:"finish",e:"🎖️",n:"Juara 60 Hari",d:"Tuntas program"},
+];
+
+/* ================= Program generators ================= */
+// 60-day workout plan based on level & equipment
+function buildWorkoutPlan(){
+  const lv=S.profile.level, eq=S.profile.equipment, goal=S.profile.goal;
+  const useAlat = eq==='alat';
+  // Putaran (rounds) dibuat KONSTAN per level agar durasi harian tetap 15–20 menit.
+  const setBy={pemula:{sets:2,rest:"istirahat 45–60 dtk"},menengah:{sets:3,rest:"istirahat 40 dtk"},mahir:{sets:3,rest:"istirahat 30 dtk"}}[lv];
+  // pools
+  const cardio=["jack","highknee","jog","mtn"].concat(lv!=='pemula'?["burpee"]:[]);
+  const legs=["squat","lunge","calf","wallsit"].concat(useAlat?["stepup"]:[]);
+  const upper=["pushup"].concat(useAlat?["rows","curls","press","dips"]:["superman"]);
+  const core=["plank","crunch","bridge","birddog","superman"];
+  const plan=[];
+  for(let d=1;d<=60;d++){
+    const week=Math.ceil(d/7);
+    const dow=(d-1)%7; // 0..6
+    // rest day: day 7 of each week (Sunday)
+    if(dow===6){plan.push({day:d,type:"rest",title:"Istirahat Aktif",focus:"Pemulihan",
+      exercises:[{id:"warmup_march"},{id:"cd_stretch"}],note:"Hari pemulihan: jalan santai 20–30 menit + peregangan. Tubuh tumbuh saat istirahat 💚"});continue;}
+    // rotating focus
+    const focusCycle=["Tubuh Penuh","Kardio & Kaki","Inti & Tubuh Atas","Kardio Bakar Lemak","Kekuatan Kaki","Inti & Keseimbangan"];
+    const focus=focusCycle[dow];
+    // Durasi tetap 15–20 menit: putaran konstan, progres via variasi gerakan & repetisi.
+    const rounds=setBy.sets;
+    let ids=[];
+    ids.push("warmup_march","warmup_arm");
+    if(dow===0){ids.push(pick(legs,d),pick(upper,d+1),pick(core,d+2),pick(cardio,d+3));}
+    else if(dow===1){ids.push(pick(cardio,d),pick(legs,d+1),pick(cardio,d+2),pick(legs,d+3));}
+    else if(dow===2){ids.push(pick(core,d),pick(upper,d+1),pick(core,d+2),pick(upper,d+3));}
+    else if(dow===3){ids.push(pick(cardio,d),pick(cardio,d+2),pick(core,d+1),pick(legs,d+3));}
+    else if(dow===4){ids.push(pick(legs,d),pick(legs,d+2),pick(upper,d+1),pick(core,d+3));}
+    else {ids.push(pick(core,d),pick(legs,d+1),pick(upper,d+2),pick(cardio,d+3));}
+    ids.push("cd_stretch");
+    const exercises=ids.map(id=>({id, sets:(id.startsWith('warmup')||id.startsWith('cd'))?1:rounds}));
+    // ~3 mnt pemanasan + (4 gerakan × rounds) + ~3 mnt pendinginan ≈ 15–20 menit
+    const est=clamp(9+rounds*3+(lv==='mahir'?2:0),15,20);
+    plan.push({day:d,type:"work",title:`Hari ${d} • ${focus}`,focus,rounds,rest:setBy.rest,
+      exercises,est});
+  }
+  return plan;
+}
+function pick(arr,seed){return arr[Math.abs(seed)%arr.length];}
+
+// 60-day meal plan
+function buildMealPlan(){
+  const kcal=S.derived.kcal;
+  const plan=[];
+  for(let d=1;d<=60;d++){
+    const b=BREAKFAST[(d)%BREAKFAST.length];
+    const l=LUNCH[(d)%LUNCH.length];
+    const din=DINNER[(d)%DINNER.length];
+    const s=SNACK[(d)%SNACK.length];
+    plan.push({day:d,breakfast:b,lunch:l,dinner:din,snack:s});
+  }
+  return plan;
+}
+</script>
+<script id="app-logic">
+/* ================= Derived health values ================= */
+function computeDerived(){
+  const p=S.profile; if(!p)return;
+  const w=currentWeight();
+  const bmi=calcBMI(w,p.height);
+  const bmr=calcBMR(p.gender,w,p.height,p.age);
+  const tdee=calcTDEE(bmr,p.activity);
+  const kcal=calorieTarget(tdee,p.goal);
+  S.derived={
+    bmi, cat:bmiCategory(bmi), bmr:Math.round(bmr), tdee:Math.round(tdee),
+    kcal, water:waterTarget(w), macros:macros(kcal,p.goal), ideal:idealWeightRange(p.height)
+  };
+}
+
+/* ================= Progress / streak / badges ================= */
+function ensureProg(){if(!S.progress.done)S.progress.done={};}
+function isDoneToday(){ensureProg();return !!S.progress.done[todayISO()];}
+function workoutCount(){ensureProg();return Object.keys(S.progress.done).length;}
+function streak(){
+  ensureProg();let s=0,cur=todayISO();
+  // if today not done, start from yesterday so streak persists during the day
+  if(!S.progress.done[cur])cur=addDays(cur,-1);
+  while(S.progress.done[cur]){s++;cur=addDays(cur,-1);}
+  return s;
+}
+function awardBadge(id){if(!S.badges.includes(id)){S.badges.push(id);const b=BADGES.find(x=>x.id===id);
+  if(b)setTimeout(()=>toast(`${b.e} Badge baru: ${b.n}!`),400);return true;}return false;}
+function checkBadges(){
+  const st=streak(),wc=workoutCount();
+  if(S.startDate)awardBadge("start");
+  if(st>=3)awardBadge("w1"); if(st>=7)awardBadge("w2"); if(st>=14)awardBadge("w3"); if(st>=30)awardBadge("w30");
+  if(wc>=10)awardBadge("work10"); if(wc>=30)awardBadge("work30");
+  if(S.weightLog.length>=5)awardBadge("weigh5");
+  const wt=S.water[todayISO()]||0; if(S.derived&&wt>=S.derived.water)awardBadge("water");
+  if(programDay()>=60&&isDoneToday())awardBadge("finish");
+  save();
+}
+
+/* ================= App shell / router ================= */
+let view="home";
+function render(){
+  const app=$("#app");
+  if(!S.profile){app.style.paddingBottom="0";app.innerHTML=renderOnboarding();bindOnboarding();return;}
+  computeDerived();ensureProg();checkBadges();
+  app.style.paddingBottom="88px";
+  app.innerHTML = topbar() + `<div class="screen">${screenHTML()}</div>` + navbar();
+  bindCommon();
+  if(view==="home")bindHome();
+  if(view==="berat")bindWeight();
+  if(view==="latihan")bindWorkout();
+  if(view==="makanan")bindMeal();
+  if(view==="profil")bindProfile();
+}
+function screenHTML(){
+  switch(view){
+    case "home":return screenHome();
+    case "latihan":return screenWorkout();
+    case "makanan":return screenMeal();
+    case "berat":return screenWeight();
+    case "progres":return screenProgress();
+    case "profil":return screenProfile();
+    default:return screenHome();
+  }
+}
+function topbar(){
+  const st=streak();
+  return `<div class="topbar">
+    <div class="logo pointer" data-nav="profil">${leafIcon()}</div>
+    <div class="pointer" data-nav="profil"><h1>SehatKu</h1><div class="sub">Halo, ${escapeHtml(S.profile.name)} 👋</div></div>
+    <div class="spacer"></div>
+    <div class="chip-streak">🔥 ${st} hari</div>
+    <button class="pointer" data-nav="profil" style="margin-left:8px;width:38px;height:38px;border-radius:50%;background:var(--green-l);display:grid;place-items:center;font-size:18px">👤</button>
+  </div>`;
+}
+function navItem(id,label,icon){return `<button data-nav="${id}" class="${view===id?'on':''}">
+  <span class="navic">${icon}</span><span>${label}</span></button>`;}
+function navbar(){
+  return `<div class="nav">
+    ${navItem("home","Beranda",icHome())}
+    ${navItem("latihan","Latihan",icDumbbell())}
+    ${navItem("makanan","Makan",icMeal())}
+    ${navItem("berat","Berat",icScale())}
+    ${navItem("progres","Progres",icChart())}
+  </div>`;
+}
+function bindCommon(){
+  $$("[data-nav]").forEach(b=>b.onclick=()=>{view=b.dataset.nav;haptic();window.scrollTo(0,0);render();});
+}
+
+/* ================= ONBOARDING ================= */
+let obStep=0, obData={};
+function renderOnboarding(){
+  if(obStep===0)return obWelcome();
+  return obForm();
+}
+function obWelcome(){
+  return `<div class="ob">
+    <div class="hero">
+      <div class="big">${leafIcon(46)}</div>
+      <h2>Selamat Datang di SehatKu</h2>
+      <p class="lead">Asisten olahraga & pola makan sehat di rumah — untuk siapa saja, tanpa perlu ke gym.</p>
+    </div>
+    <div class="feat"><div class="fic" style="background:var(--green-l)">🏃</div>
+      <div><h4>Program 60 Hari</h4><p>Latihan bertahap menyesuaikan level & alat yang kamu punya di rumah.</p></div></div>
+    <div class="feat"><div class="fic" style="background:var(--orange-l)">🥗</div>
+      <div><h4>Menu Sehat "Isi Piringku"</h4><p>Rencana makan bergizi seimbang dengan porsi yang pas untukmu.</p></div></div>
+    <div class="feat"><div class="fic" style="background:var(--blue-l)">📊</div>
+      <div><h4>Pantau Berat & BMI</h4><p>Lihat perkembanganmu lewat grafik yang mudah dipahami.</p></div></div>
+    <div class="feat"><div class="fic" style="background:var(--purple-l)">🏅</div>
+      <div><h4>Motivasi & Lencana</h4><p>Kumpulkan streak & badge biar makin semangat!</p></div></div>
+    <div style="flex:1"></div>
+    <div class="disclaimer">ℹ️ Aplikasi ini bersifat edukatif. Untuk kondisi medis tertentu (hamil, cedera, penyakit kronis), konsultasikan dulu dengan dokter sebelum memulai program.</div>
+    <button class="btn" id="obStart" style="margin-top:8px">Mulai Sekarang →</button>
+  </div>`;
+}
+function obForm(){
+  const g=obData.gender, act=obData.activity, goal=obData.goal, lv=obData.level, eq=obData.equipment;
+  return `<div class="ob">
+    <div class="dots"><i class="on"></i><i class="${obStep>=1?'on':''}"></i></div>
+    <h2 style="text-align:left">Kenalan dulu yuk 🙌</h2>
+    <p style="color:var(--muted);font-size:13.5px;margin:6px 0 18px">Data ini dipakai untuk menyusun program yang pas untukmu. Semua tersimpan di perangkatmu saja.</p>
+    <div class="field"><label>Nama / Panggilan</label><input id="f_name" placeholder="mis. Rani" value="${obData.name||''}"/></div>
+    <div class="field"><label>Jenis Kelamin</label>
+      <div class="seg" id="f_gender">
+        <button data-v="pria" class="${g==='pria'?'on':''}">👨 Pria</button>
+        <button data-v="wanita" class="${g==='wanita'?'on':''}">👩 Wanita</button>
+      </div></div>
+    <div class="grid2">
+      <div class="field"><label>Umur (tahun)</label><input id="f_age" type="number" inputmode="numeric" placeholder="30" value="${obData.age||''}"/></div>
+      <div class="field"><label>Tinggi (cm)</label><input id="f_height" type="number" inputmode="numeric" placeholder="165" value="${obData.height||''}"/></div>
+    </div>
+    <div class="field"><label>Berat Badan Sekarang (kg)</label><input id="f_weight" type="number" inputmode="decimal" placeholder="65" value="${obData.weight||''}"/></div>
+    <div class="field"><label>Tingkat Aktivitas Harian</label>
+      <div class="seg cols3" id="f_activity">
+        <button data-v="sangat_ringan" class="${act==='sangat_ringan'?'on':''}">Jarang gerak</button>
+        <button data-v="ringan" class="${act==='ringan'?'on':''}">Ringan</button>
+        <button data-v="sedang" class="${act==='sedang'?'on':''}">Sedang</button>
+        <button data-v="aktif" class="${act==='aktif'?'on':''}">Aktif</button>
+      </div><div class="helper">Jarang = kerja duduk; Aktif = banyak bergerak/olahraga rutin.</div></div>
+    <div class="field"><label>Tujuan Utama</label>
+      <div class="seg cols3" id="f_goal">
+        <button data-v="turun" class="${goal==='turun'?'on':''}">📉 Turun BB</button>
+        <button data-v="jaga" class="${goal==='jaga'?'on':''}">⚖️ Jaga BB</button>
+        <button data-v="naik" class="${goal==='naik'?'on':''}">📈 Naik/Otot</button>
+      </div></div>
+    <div class="field"><label>Level Kebugaran</label>
+      <div class="seg cols3" id="f_level">
+        <button data-v="pemula" class="${lv==='pemula'?'on':''}">🌱 Pemula</button>
+        <button data-v="menengah" class="${lv==='menengah'?'on':''}">🔆 Menengah</button>
+        <button data-v="mahir" class="${lv==='mahir'?'on':''}">🔥 Mahir</button>
+      </div></div>
+    <div class="field"><label>Peralatan di Rumah</label>
+      <div class="seg" id="f_equipment">
+        <button data-v="tanpa" class="${eq==='tanpa'?'on':''}">🙌 Tanpa alat</button>
+        <button data-v="alat" class="${eq==='alat'?'on':''}">🎒 Alat rumahan</button>
+      </div><div class="helper">Alat rumahan = botol air, kursi, tas, tangga — tanpa beli apa pun.</div></div>
+    <button class="btn" id="obFinish" style="margin:8px 0 20px">Buat Program Saya 🎉</button>
+  </div>`;
+}
+function bindOnboarding(){
+  if(obStep===0){$("#obStart").onclick=()=>{obStep=1;render();};return;}
+  const segPick=(id,key)=>{$$(`#${id} button`).forEach(b=>b.onclick=()=>{
+    obData[key]=b.dataset.v;$$(`#${id} button`).forEach(x=>x.classList.remove('on'));b.classList.add('on');haptic();});};
+  segPick("f_gender","gender");segPick("f_activity","activity");segPick("f_goal","goal");
+  segPick("f_level","level");segPick("f_equipment","equipment");
+  ["name","age","height","weight"].forEach(k=>{const i=$("#f_"+k);if(i)i.oninput=()=>obData[k]=i.value;});
+  $("#obFinish").onclick=finishOnboarding;
+}
+function finishOnboarding(){
+  const d=obData;
+  const name=($("#f_name").value||"").trim();
+  const age=+$("#f_age").value, height=+$("#f_height").value, weight=+$("#f_weight").value;
+  if(!name){toast("Isi nama dulu ya 🙂");return;}
+  if(!d.gender){toast("Pilih jenis kelamin");return;}
+  if(!age||age<10||age>100){toast("Umur belum valid");return;}
+  if(!height||height<100||height>230){toast("Tinggi belum valid (cm)");return;}
+  if(!weight||weight<25||weight>300){toast("Berat belum valid (kg)");return;}
+  if(!d.activity){toast("Pilih tingkat aktivitas");return;}
+  if(!d.goal){toast("Pilih tujuanmu");return;}
+  if(!d.level){toast("Pilih level kebugaran");return;}
+  if(!d.equipment){toast("Pilih ketersediaan alat");return;}
+  S.profile={name,gender:d.gender,age,height,weight,activity:d.activity,goal:d.goal,level:d.level,equipment:d.equipment};
+  S.startDate=todayISO();
+  S.weightLog=[{date:todayISO(),w:weight}];
+  computeDerived();
+  S.plan=buildWorkoutPlan();
+  S.meals=buildMealPlan();
+  awardBadge("start");save();
+  view="home";toast("Program siap! Semangat ya 💚");render();
+}
+
+/* ================= SCREEN: HOME ================= */
+function screenHome(){
+  const d=S.derived,p=S.profile,w=currentWeight(),pd=programDay();
+  const today=S.plan[pd-1];
+  const q=QUOTES[(new Date().getDate())%QUOTES.length];
+  const wt=S.water[todayISO()]||0;
+  const done=isDoneToday();
+  return `
+  <div class="quote"><p>"${q.q}"</p><span>— ${q.a}</span></div>
+
+  <div class="grid2">
+    <div class="stat st-green"><div class="ic">⚖️</div>
+      <div class="lab">Berat Badan</div><div><span class="val">${w}</span> <span class="unit">kg</span></div></div>
+    <div class="stat st-blue" data-nav="profil" style="cursor:pointer"><div class="ic">📐</div>
+      <div class="lab">BMI — ${d.cat.label}</div><div><span class="val">${d.bmi.toFixed(1)}</span></div></div>
+    <div class="stat st-orange"><div class="ic">🔥</div>
+      <div class="lab">Target Kalori</div><div><span class="val">${d.kcal}</span> <span class="unit">kkal</span></div></div>
+    <div class="stat st-purple"><div class="ic">📅</div>
+      <div class="lab">Progres Program</div><div><span class="val">${pd}</span> <span class="unit">/ 60 hari</span></div></div>
+  </div>
+
+  <div class="section-title">💪 Latihan Hari Ini</div>
+  <div class="card">
+    <div class="row-between">
+      <div><h3 style="font-size:16px">${today.type==='rest'?'🧘 '+today.title:today.title.replace('Hari '+pd+' • ','')}</h3>
+      <div class="tiny mt8">${today.type==='rest'?'Hari pemulihan':`${today.exercises.filter(e=>!e.id.startsWith('warmup')&&!e.id.startsWith('cd')).length} gerakan • ~${today.est} menit`}</div></div>
+      <div style="font-size:34px">${today.type==='rest'?'🛌':'🏋️'}</div>
+    </div>
+    <button class="btn ${done?'sec':''}" style="margin-top:14px" data-nav="latihan">
+      ${done?'✅ Selesai — lihat lagi':'Mulai Latihan →'}</button>
+  </div>
+
+  <div class="section-title">💧 Minum Air (${wt}/${d.water} gelas)</div>
+  <div class="card tight">
+    <div class="prog-line"><i style="width:${clamp(wt/d.water*100,0,100)}%"></i></div>
+    <div class="water-row" id="waterRow">
+      ${Array.from({length:d.water}).map((_,i)=>`<div class="glass ${i<wt?'full':''}" data-g="${i}"></div>`).join('')}
+    </div>
+    <div class="tiny mt8">Ketuk gelas untuk mencatat. 1 gelas ≈ 250 ml.</div>
+  </div>
+
+  <div class="section-title">✅ Ceklis Harian</div>
+  <div class="card">
+    ${checkRow("workout","🏋️","Selesaikan latihan hari ini",done)}
+    ${checkRow("water","💧","Minum air cukup ("+d.water+" gelas)",wt>=d.water)}
+    ${checkRow("meal","🥗","Ikuti menu makan sehat",!!(S.progress.meal&&S.progress.meal[todayISO()]))}
+  </div>
+
+  <div class="card tight" style="background:var(--green-ll);border:1px dashed var(--green)">
+    <div class="row-between pointer" data-nav="makanan">
+      <div><h4 style="font-size:15px">🍽️ Menu Sehat Hari Ini</h4>
+      <div class="tiny mt8">${S.meals[pd-1].lunch.n} & lainnya</div></div>
+      <div style="font-size:22px">→</div>
+    </div>
+  </div>
+  `;
+}
+function checkRow(k,emoji,text,done){
+  return `<div class="check-item ${done?'done':''}" data-check="${k}">
+    <div class="check-box">${done?'<svg width="16" height="16" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</div>
+    <span class="ci-emoji">${emoji}</span><span class="ci-text">${text}</span></div>`;
+}
+function bindHome(){
+  $$("#waterRow .glass").forEach(g=>g.onclick=()=>{
+    const i=+g.dataset.g;const iso=todayISO();const cur=S.water[iso]||0;
+    S.water[iso]=(i<cur)?i:i+1;save();haptic();render();
+  });
+  $$("[data-check]").forEach(c=>c.onclick=()=>{
+    const k=c.dataset.check,iso=todayISO();
+    if(k==='workout'){ensureProg();S.progress.done[iso]=!S.progress.done[iso];if(S.progress.done[iso])toast("Mantap! Latihan tercatat 🎉");}
+    if(k==='meal'){if(!S.progress.meal)S.progress.meal={};S.progress.meal[iso]=!S.progress.meal[iso];}
+    if(k==='water'){const need=S.derived.water;S.water[iso]=(S.water[iso]>=need)?0:need;}
+    save();checkBadges();render();
+  });
+  $$("[data-nav]").forEach(b=>b.onclick=()=>{view=b.dataset.nav;window.scrollTo(0,0);render();});
+}
+
+/* ================= SCREEN: WORKOUT ================= */
+let selDay=null;
+function screenWorkout(){
+  const pd=programDay();if(selDay==null)selDay=pd;
+  const day=S.plan[selDay-1];
+  const doneMap=S.progress.done||{};
+  const pills=S.plan.map(d=>{
+    const dateIso=addDays(S.startDate,d.day-1);
+    const isDone=doneMap[dateIso];
+    return `<div class="day-pill ${d.day===selDay?'on':''} ${d.type==='rest'?'rest':''} ${isDone?'done':''}" data-day="${d.day}">
+      <small>Hari</small>${d.day}</div>`;
+  }).join('');
+  let body;
+  if(day.type==='rest'){
+    body=`<div class="card center">
+      <div style="font-size:56px">🛌</div>
+      <h3 style="margin-top:6px">Istirahat Aktif</h3>
+      <p class="tiny" style="margin-top:8px">${day.note}</p>
+      <div style="margin-top:14px">${day.exercises.map(e=>exCard(e,day)).join('')}</div>
+    </div>`;
+  }else{
+    const mainCount=day.exercises.filter(e=>!e.id.startsWith('warmup')&&!e.id.startsWith('cd')).length;
+    body=`<div class="card tight" style="background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff">
+      <div class="row-between">
+        <div><div style="font-size:12px;font-weight:700;opacity:.9">${day.focus}</div>
+        <h3 style="color:#fff;font-size:19px">Hari ${day.day} dari 60</h3></div>
+        <div style="text-align:right"><div style="font-size:22px;font-weight:800">${day.rounds}×</div><div class="tiny" style="color:#eafff0">putaran</div></div>
+      </div>
+      <div class="tiny" style="color:#eafff0;margin-top:8px">🏃 ${mainCount} gerakan inti • ⏱️ ~${day.est} menit • ${day.rest}</div>
+    </div>
+    ${day.exercises.map(e=>exCard(e,day)).join('')}`;
+  }
+  const dateIso=addDays(S.startDate,selDay-1);
+  const isDone=doneMap[dateIso];
+  const canMark=selDay<=pd;
+  return `
+  <h2 style="margin:2px 4px 6px">Program Latihan 60 Hari</h2>
+  <div class="day-scroll" id="dayScroll">${pills}</div>
+  ${body}
+  <button class="btn ${isDone?'sec':''}" style="margin:6px 0 16px" id="markDone" ${canMark?'':'disabled style="opacity:.5;margin:6px 0 16px"'}>
+    ${isDone?'✅ Sudah Selesai (ketuk untuk batal)':canMark?'Tandai Selesai ✔':'🔒 Belum waktunya'}
+  </button>`;
+}
+function exCard(e,day){
+  const x=EX[e.id];if(!x)return'';
+  const isWup=e.id.startsWith('warmup')||e.id.startsWith('cd');
+  const reps=isWup?x.meta:`${day.rounds||1} set × ${x.meta}`;
+  const tagColor={Pemanasan:'var(--blue-l);color:#0369a1',Kardio:'var(--orange-l);color:#c2410c',
+    Kekuatan:'var(--green-l);color:#15803d',Inti:'var(--purple-l);color:#6d28d9',Pendinginan:'var(--blue-l);color:#0369a1'}[x.cat]||'var(--green-l);color:#15803d';
+  const a=exPhoto(e.id,0), b=exPhoto(e.id,1), aR=exPhotoRaw(e.id,0), bR=exPhotoRaw(e.id,1);
+  const thumb=a?`<img class="ex-photo pf-a" src="${a}" data-alt="${aR}" alt="" loading="lazy" onload="exImgOk(this)" onerror="exImgRetry(this)"/>`
+                +`<img class="ex-photo pf-b" src="${b}" data-alt="${bR}" alt="" loading="lazy" onerror="exImgRetry(this)"/>`:'';
+  const frames=a?`<div class="ex-frames">
+      <figure><img src="${a}" data-alt="${aR}" alt="Posisi awal ${x.n}" loading="lazy" onerror="exImgRetry(this)"/><figcaption>① Posisi awal</figcaption></figure>
+      <figure><img src="${b}" data-alt="${bR}" alt="Posisi akhir ${x.n}" loading="lazy" onerror="exImgRetry(this)"/><figcaption>② Posisi akhir</figcaption></figure>
+    </div>`:'';
+  return `<div class="ex-card" data-ex="${e.id}">
+    <div class="ex-top">
+      <div class="ex-anim">${exSVG(x.anim)}${thumb}</div>
+      <div class="ex-info">
+        <h4>${x.n}</h4>
+        <div class="ex-meta">${reps}</div>
+        <span class="ex-tag" style="background:${tagColor}">${x.tag} · ${x.eq==='alat'?'🎒 alat':'🙌 tanpa alat'}</span>
+      </div>
+      <div style="color:var(--muted);font-size:20px" class="ex-caret">›</div>
+    </div>
+    <div class="ex-detail">${frames}<strong>Cara melakukan:</strong><ol>${x.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
+  </div>`;
+}
+function bindWorkout(){
+  $$("#dayScroll .day-pill").forEach(p=>p.onclick=()=>{selDay=+p.dataset.day;window.scrollTo(0,0);render();});
+  $$("[data-ex]").forEach(c=>c.querySelector('.ex-top').onclick=()=>{c.classList.toggle('open');
+    const car=c.querySelector('.ex-caret');if(car)car.textContent=c.classList.contains('open')?'⌄':'›';});
+  const md=$("#markDone");
+  if(md)md.onclick=()=>{
+    const dateIso=addDays(S.startDate,selDay-1);ensureProg();
+    S.progress.done[dateIso]=!S.progress.done[dateIso];
+    if(S.progress.done[dateIso])toast("Kerja bagus! 💪 +1 latihan");
+    save();checkBadges();render();
+  };
+  // auto scroll active pill into view
+  const on=$("#dayScroll .day-pill.on");if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+}
+
+/* ================= SCREEN: MEAL ================= */
+function screenMeal(){
+  const pd=programDay();if(selDay==null)selDay=pd;
+  const m=S.meals[selDay-1],d=S.derived,mc=d.macros;
+  const goalTxt={turun:"Defisit kalori untuk turun berat badan",jaga:"Kalori seimbang untuk menjaga berat",naik:"Surplus kalori untuk menambah massa/otot"}[S.profile.goal];
+  const total=m.breakfast.cal+m.lunch.cal+m.dinner.cal+m.snack.cal;
+  return `
+  <h2 style="margin:2px 4px 6px">Menu Sehat 60 Hari</h2>
+  <div class="day-scroll" id="dayScrollM">${S.meals.map(x=>`<div class="day-pill ${x.day===selDay?'on':''}" data-mday="${x.day}"><small>Hari</small>${x.day}</div>`).join('')}</div>
+
+  <div class="card tight" style="background:linear-gradient(135deg,#ea580c,#fb923c);color:#fff">
+    <div class="row-between">
+      <div><div style="font-size:12px;font-weight:700;opacity:.95">Target Harianmu</div>
+      <h3 style="color:#fff;font-size:22px">${d.kcal} <span style="font-size:14px">kkal</span></h3></div>
+      <div style="font-size:34px">🎯</div>
+    </div>
+    <div class="tiny" style="color:#fff5ee;margin-top:6px">${goalTxt}</div>
+  </div>
+
+  <div class="card">
+    <h4 style="font-size:15px;margin-bottom:4px">🍽️ "Isi Piringku" — Proporsi Sekali Makan</h4>
+    <p class="tiny" style="margin-bottom:8px">Panduan Kemenkes RI untuk piring seimbang:</p>
+    ${platePlan()}
+    <div class="grid3" style="margin-top:14px">
+      <div class="center"><div style="font-weight:800;font-size:18px;color:#16a34a">${mc.carb}g</div><div class="tiny">Karbo ${mc.cPct}%</div></div>
+      <div class="center"><div style="font-weight:800;font-size:18px;color:#ea580c">${mc.protein}g</div><div class="tiny">Protein ${mc.pPct}%</div></div>
+      <div class="center"><div style="font-weight:800;font-size:18px;color:#8b5cf6">${mc.fat}g</div><div class="tiny">Lemak ${mc.fPct}%</div></div>
+    </div>
+  </div>
+
+  <div class="section-title">📋 Menu Hari ${selDay} <span class="tiny" style="font-weight:600">(~${total} kkal)</span></div>
+  <div class="card">
+    ${mealRow("🌅 Sarapan",m.breakfast)}
+    ${mealRow("☀️ Makan Siang",m.lunch)}
+    ${mealRow("🌙 Makan Malam",m.dinner)}
+    ${mealRow("🍎 Camilan",m.snack)}
+  </div>
+
+  <div class="card tight" style="background:var(--green-ll);border:1px dashed var(--green)">
+    <h4 style="font-size:14px">💡 Tips Gizi</h4>
+    <p class="tiny mt8">Perbanyak sayur & buah, pilih karbohidrat kompleks (nasi merah, ubi, oat), cukupkan protein tiap makan, batasi gorengan & gula. Minum air putih ${d.water} gelas/hari. Menu bisa disesuaikan dengan bahan lokal yang ada 😊</p>
+  </div>`;
+}
+function platePlan(){
+  return `<svg class="plate-svg" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="47" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+    <path d="M50 50 L50 3 A47 47 0 0 1 97 50 Z" fill="#dcfce7"/>
+    <path d="M50 50 L97 50 A47 47 0 0 1 50 97 Z" fill="#ffedd5"/>
+    <path d="M50 50 L50 97 A47 47 0 0 1 12 78 Z" fill="#fef3c7"/>
+    <path d="M50 50 L12 78 A47 47 0 0 1 50 3 Z" fill="#e0f2fe"/>
+    <circle cx="50" cy="50" r="47" fill="none" stroke="#e5e7eb" stroke-width="2"/>
+    <text x="68" y="32" font-size="6" text-anchor="middle" fill="#15803d" font-weight="bold">Sayur</text>
+    <text x="70" y="70" font-size="6" text-anchor="middle" fill="#c2410c" font-weight="bold">Lauk</text>
+    <text x="38" y="80" font-size="6" text-anchor="middle" fill="#b45309" font-weight="bold">Nasi</text>
+    <text x="30" y="34" font-size="6" text-anchor="middle" fill="#0369a1" font-weight="bold">Buah</text>
+  </svg>
+  <div class="tiny center">½ piring sayur & buah · ⅓ makanan pokok · sisanya lauk-pauk</div>`;
+}
+function mealRow(title,item){
+  return `<div class="meal-block">
+    <div class="meal-ic">${foodSVG(item.ic)}</div>
+    <div style="flex:1">
+      <div style="font-size:12px;font-weight:700;color:var(--muted)">${title}</div>
+      <div style="font-weight:700;font-size:14.5px">${item.n}</div>
+      <div class="tiny">${item.d}</div>
+    </div>
+    <div style="font-weight:800;color:var(--orange);font-size:13px;white-space:nowrap">${item.cal}<br><span class="tiny" style="font-weight:600">kkal</span></div>
+  </div>`;
+}
+function bindMeal(){
+  $$("#dayScrollM .day-pill").forEach(p=>p.onclick=()=>{selDay=+p.dataset.mday;window.scrollTo(0,0);render();});
+  const on=$("#dayScrollM .day-pill.on");if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+}
+
+/* ================= SCREEN: WEIGHT ================= */
+function screenWeight(){
+  const log=S.weightLog,cur=currentWeight(),start=startWeight(),d=S.derived;
+  const diff=(cur-start);
+  const [loI,hiI]=d.ideal;
+  // sensible target: overweight->reach top of normal; underweight->reach bottom of normal; maintain->stay near current if already normal else midpoint
+  let goalW;
+  if(cur>hiI) goalW=hiI;            // di atas normal & ingin turun -> masuk normal (batas atas)
+  else if(cur<loI) goalW=loI;       // di bawah normal -> naik ke batas bawah normal
+  else goalW=Math.round(cur);       // sudah normal -> pertahankan
+  if(S.profile.goal==='jaga') goalW=Math.round(clamp(cur,loI,hiI));
+  return `
+  <h2 style="margin:2px 4px 10px">Monitoring Berat Badan</h2>
+  <div class="grid2">
+    <div class="stat st-green"><div class="ic">⚖️</div><div class="lab">Sekarang</div><div><span class="val">${cur}</span> <span class="unit">kg</span></div></div>
+    <div class="stat ${diff<=0?'st-blue':'st-orange'}"><div class="ic">${diff<0?'📉':diff>0?'📈':'➡️'}</div>
+      <div class="lab">Perubahan</div><div><span class="val">${diff>0?'+':''}${diff.toFixed(1)}</span> <span class="unit">kg</span></div></div>
+  </div>
+  <div class="card">
+    <div class="row-between"><h4 style="font-size:15px">📈 Grafik Berat Badan</h4>
+      <span class="tiny">${log.length} catatan</span></div>
+    ${weightChart(log)}
+  </div>
+  <div class="card tight">
+    <div class="row-between"><div><div class="tiny">Rentang berat ideal (BMI normal)</div>
+      <div style="font-weight:800;color:#16a34a">${loI}–${hiI} kg</div></div>
+      <div style="text-align:right"><div class="tiny">Target kamu</div><div style="font-weight:800;color:var(--orange)">± ${goalW} kg</div></div>
+    </div>
+  </div>
+  <button class="btn" id="addWeight" style="margin:6px 0 8px">➕ Catat Berat Hari Ini</button>
+  <div class="section-title">🗒️ Riwayat</div>
+  <div class="card">
+    ${log.length?[...log].reverse().map((r,i,arr)=>{
+      const prev=arr[i+1];const dd=prev?(r.w-prev.w):0;
+      return `<div class="check-item" style="cursor:default">
+        <span class="ci-emoji">📅</span>
+        <span class="ci-text">${fmtDate(r.date)} <span class="tiny" style="font-weight:600">(${dayName(r.date)})</span></span>
+        <span style="font-weight:800">${r.w} kg</span>
+        ${prev?`<span class="tiny" style="width:44px;text-align:right;color:${dd<=0?'#16a34a':'#ef4444'}">${dd>0?'+':''}${dd.toFixed(1)}</span>`:'<span class="tiny" style="width:44px;text-align:right">awal</span>'}
+      </div>`;}).join(''):'<p class="tiny center">Belum ada catatan.</p>'}
+  </div>`;
+}
+function weightChart(log){
+  if(log.length<2)return `<p class="tiny center" style="padding:20px 0">Catat berat minimal 2× untuk melihat grafik 📊</p>`;
+  const W=460,H=180,pad=30;
+  const ws=log.map(r=>r.w);let mn=Math.min(...ws),mx=Math.max(...ws);
+  if(mn===mx){mn-=1;mx+=1;}const rng=mx-mn;
+  const X=i=>pad+(i/(log.length-1))*(W-pad*2);
+  const Y=w=>pad+(1-(w-mn)/rng)*(H-pad*2);
+  const pts=log.map((r,i)=>[X(i),Y(r.w)]);
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const area=`M${pts[0][0]} ${H-pad} `+pts.map(p=>'L'+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+` L${pts[pts.length-1][0]} ${H-pad} Z`;
+  return `<div class="chart-box"><svg class="linechart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16a34a" stop-opacity=".28"/><stop offset="1" stop-color="#16a34a" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#wg)"/>
+    <path d="${line}" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    ${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#fff" stroke="#16a34a" stroke-width="2.5"/>
+      <text x="${p[0].toFixed(1)}" y="${(p[1]-10).toFixed(1)}" font-size="11" text-anchor="middle" fill="#15803d" font-weight="700">${log[i].w}</text>`).join('')}
+  </svg></div>`;
+}
+function bindWeight(){
+  const b=$("#addWeight");if(b)b.onclick=openWeightModal;
+}
+function openWeightModal(){
+  const cur=currentWeight();
+  showModal(`<h3>➕ Catat Berat Badan</h3>
+    <div class="field"><label>Berat hari ini (kg) — ${fmtDate(todayISO())}</label>
+      <input id="wIn" type="number" inputmode="decimal" step="0.1" value="${cur}"/></div>
+    <button class="btn" id="wSave">Simpan</button>
+    <button class="btn ghost" id="wCancel" style="margin-top:8px">Batal</button>`);
+  $("#wSave").onclick=()=>{
+    const v=+$("#wIn").value;
+    if(!v||v<25||v>300){toast("Berat belum valid");return;}
+    const iso=todayISO();const ex=S.weightLog.find(r=>r.date===iso);
+    if(ex)ex.w=v;else S.weightLog.push({date:iso,w:v});
+    S.weightLog.sort((a,b)=>a.date<b.date?-1:1);
+    save();checkBadges();closeModal();toast("Tersimpan 👍");render();
+  };
+  $("#wCancel").onclick=closeModal;
+}
+
+/* ================= SCREEN: PROGRESS ================= */
+function screenProgress(){
+  const st=streak(),wc=workoutCount(),pd=programDay();
+  const pct=Math.round(wc/60*100);
+  const waterDays=Object.values(S.water).filter(v=>S.derived&&v>=S.derived.water).length;
+  return `
+  <h2 style="margin:2px 4px 12px">Progres & Pencapaian</h2>
+  <div class="card" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff">
+    <div class="row-between"><div><div style="font-size:12px;opacity:.9;font-weight:700">Streak Saat Ini</div>
+      <div style="font-size:40px;font-weight:800;line-height:1.1">🔥 ${st} hari</div></div>
+      <div style="text-align:right"><div style="font-size:12px;opacity:.9">Total Latihan</div>
+      <div style="font-size:28px;font-weight:800">${wc}×</div></div></div>
+  </div>
+  <div class="card">
+    <div class="row-between"><h4 style="font-size:15px">🎯 Penyelesaian Program</h4><span style="font-weight:800;color:#8b5cf6">${pct}%</span></div>
+    <div class="prog-line" style="height:12px"><i style="width:${pct}%;background:linear-gradient(90deg,#7c3aed,#a78bfa)"></i></div>
+    <div class="tiny mt8">${wc} dari 60 sesi latihan selesai • Hari ke-${pd}</div>
+  </div>
+  <div class="grid3">
+    <div class="card tight center"><div style="font-size:26px">🏋️</div><div style="font-weight:800;font-size:20px">${wc}</div><div class="tiny">Latihan</div></div>
+    <div class="card tight center"><div style="font-size:26px">💧</div><div style="font-weight:800;font-size:20px">${waterDays}</div><div class="tiny">Hari terhidrasi</div></div>
+    <div class="card tight center"><div style="font-size:26px">⚖️</div><div style="font-weight:800;font-size:20px">${S.weightLog.length}</div><div class="tiny">Timbang</div></div>
+  </div>
+  <div class="section-title">🏅 Koleksi Lencana (${S.badges.length}/${BADGES.length})</div>
+  <div class="badge-grid">
+    ${BADGES.map(b=>`<div class="badge ${S.badges.includes(b.id)?'earned':''}">
+      <span class="bemoji">${b.e}</span><div class="bname">${b.n}</div><div class="bdesc">${b.d}</div></div>`).join('')}
+  </div>
+  <div style="height:8px"></div>`;
+}
+
+/* ================= SCREEN: PROFILE / BMI ================= */
+function screenProfile(){
+  const p=S.profile,d=S.derived,w=currentWeight();
+  const [loI,hiI]=d.ideal;
+  return `
+  <h2 style="margin:2px 4px 12px">Profil & Kesehatan</h2>
+  <div class="card">
+    <div class="gauge-wrap">
+      <div class="tiny" style="font-weight:700">Indeks Massa Tubuh (BMI)</div>
+      <div class="bmi-num" style="color:${d.cat.color}">${d.bmi.toFixed(1)}</div>
+      <div class="bmi-cat" style="background:${d.cat.bg};color:${d.cat.color}">${d.cat.label}</div>
+      <div class="bmi-bar-wrap" style="margin-top:14px">
+        <div class="bmi-bar"></div>
+        <div class="bmi-pointer" style="left:calc(${bmiPointerPct(d.bmi)}% - 2px)"></div>
+      </div>
+      <div class="scale-lab"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>35</span></div>
+      <p class="tiny center" style="margin-top:12px">${d.cat.tip}</p>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="stat st-orange"><div class="ic">🔥</div><div class="lab">Metabolisme Basal (BMR)</div><div><span class="val">${d.bmr}</span> <span class="unit">kkal</span></div></div>
+    <div class="stat st-blue"><div class="ic">⚡</div><div class="lab">Kebutuhan Harian (TDEE)</div><div><span class="val">${d.tdee}</span> <span class="unit">kkal</span></div></div>
+    <div class="stat st-green"><div class="ic">🎯</div><div class="lab">Target Kalori (${goalLabel(p.goal)})</div><div><span class="val">${d.kcal}</span> <span class="unit">kkal</span></div></div>
+    <div class="stat st-purple"><div class="ic">💧</div><div class="lab">Target Air</div><div><span class="val">${d.water}</span> <span class="unit">gelas</span></div></div>
+  </div>
+  <div class="card tight">
+    <div class="row-between"><span class="tiny">Berat ideal (BMI normal)</span><b style="color:#16a34a">${loI}–${hiI} kg</b></div>
+  </div>
+
+  <div class="section-title">👤 Data Diri</div>
+  <div class="card">
+    ${infoRow("Nama",p.name)}
+    ${infoRow("Jenis Kelamin",p.gender==='pria'?'Pria':'Wanita')}
+    ${infoRow("Umur",p.age+" tahun")}
+    ${infoRow("Tinggi",p.height+" cm")}
+    ${infoRow("Berat sekarang",w+" kg")}
+    ${infoRow("Aktivitas",{sangat_ringan:'Jarang gerak',ringan:'Ringan',sedang:'Sedang',aktif:'Aktif'}[p.activity])}
+    ${infoRow("Tujuan",goalLabel(p.goal))}
+    ${infoRow("Level",{pemula:'Pemula',menengah:'Menengah',mahir:'Mahir'}[p.level])}
+    ${infoRow("Peralatan",p.equipment==='alat'?'Alat rumahan':'Tanpa alat')}
+  </div>
+  <button class="btn ghost" id="editProfile" style="margin-bottom:8px">✏️ Ubah Data / Program</button>
+  <button class="btn ghost" id="resetApp" style="margin-bottom:16px;color:#ef4444">🗑️ Reset Semua Data</button>
+  <div class="disclaimer">Perhitungan memakai rumus Mifflin-St Jeor (BMR/TDEE) & kategori IMT Kemenkes RI. Bersifat estimasi edukatif — bukan pengganti nasihat medis profesional.<br><br>Foto peragaan gerakan bersumber dari <b>free-exercise-db</b> (domain publik) dan dimuat dari internet; saat offline, gerakan ditampilkan sebagai ilustrasi.</div>
+  `;
+}
+function infoRow(k,v){return `<div class="row-between" style="padding:9px 0;border-bottom:1px solid var(--line)">
+  <span class="tiny" style="font-weight:600">${k}</span><b style="font-size:14px">${escapeHtml(String(v))}</b></div>`;}
+function goalLabel(g){return {turun:'Turun BB',jaga:'Jaga BB',naik:'Naik/Otot'}[g];}
+function bindProfile(){
+  const e=$("#editProfile");if(e)e.onclick=()=>{obData={...S.profile};obStep=1;
+    // reopen onboarding form as editor
+    const app=$("#app");app.style.paddingBottom="0";app.innerHTML=obForm();bindOnboarding();
+    $("#obFinish").textContent="Simpan Perubahan 💾";
+    $("#obFinish").onclick=()=>{const kept=S.startDate;finishOnboarding();S.startDate=kept;
+      // rebuild plans keeping start date, update starting weight log if changed
+      S.plan=buildWorkoutPlan();S.meals=buildMealPlan();save();};
+  };
+  const r=$("#resetApp");if(r)r.onclick=()=>{
+    showModal(`<h3>Reset semua data?</h3><p class="tiny">Semua profil, catatan berat, progres & lencana akan dihapus. Tindakan ini tidak bisa dibatalkan.</p>
+      <button class="btn" id="rYes" style="background:#ef4444;margin-top:14px">Ya, hapus semua</button>
+      <button class="btn ghost" id="rNo" style="margin-top:8px">Batal</button>`);
+    $("#rYes").onclick=()=>{localStorage.removeItem(KEY);location.reload();};
+    $("#rNo").onclick=closeModal;
+  };
+}
+
+/* ================= Modal ================= */
+function showModal(html){$("#modal").innerHTML=`<div class="grab"></div>`+html;$("#modalbg").classList.add("show");}
+function closeModal(){$("#modalbg").classList.remove("show");}
+$("#modalbg").addEventListener("click",e=>{if(e.target.id==="modalbg")closeModal();});
+
+/* ================= Icons ================= */
+function leafIcon(s=22){return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M17 8C8 10 5.9 16.2 4 22c1.5-8 5-13.5 13-15 0 0-3.5 5-5 6.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 8c0-3-1-5-1-5s3 1 4 4-3 1-3 1z" fill="#fff"/></svg>`;}
+function icHome(){return `<svg viewBox="0 0 24 24" fill="none"><path d="M3 10l9-7 9 7v10a2 2 0 01-2 2h-4v-7H9v7H5a2 2 0 01-2-2V10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;}
+function icDumbbell(){return `<svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M4 8l2-2m12 12l2-2M7 3l2 2M17 19l2 2M2 12l2 2m18-4l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;}
+function icMeal(){return `<svg viewBox="0 0 24 24" fill="none"><path d="M4 3v7a2 2 0 002 2v9M8 3v9M6 3v3M18 3c-1.5 0-2 3-2 6s.5 4 2 4v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
+function icScale(){return `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="2"/><path d="M12 8a3 3 0 00-3 3h6a3 3 0 00-3-3zM8 16h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;}
+function icChart(){return `<svg viewBox="0 0 24 24" fill="none"><path d="M4 20V10M10 20V4M16 20v-7M4 20h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;}
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* photo load handlers: tampilkan foto sungguhan bila berhasil, jatuh ke ilustrasi SVG bila gagal/offline */
+function exImgOk(img){const a=img.closest('.ex-anim');if(a)a.classList.add('has-photo');}
+function exImgFail(img){const a=img.closest('.ex-anim');if(a){a.classList.remove('has-photo');a.querySelectorAll('.ex-photo').forEach(e=>e.remove());}}
+function exImgRetry(img){
+  // coba sumber cadangan (GitHub raw) sekali sebelum menyerah
+  if(img.dataset.alt){img.src=img.dataset.alt;img.removeAttribute('data-alt');return;}
+  if(img.classList.contains('ex-photo')){ if(img.classList.contains('pf-a'))exImgFail(img); else img.remove(); }
+  else { const f=img.closest('figure'); if(f)f.style.display='none'; }
+}
+window.exImgOk=exImgOk;window.exImgFail=exImgFail;window.exImgRetry=exImgRetry;
+
+/* ================= Init & PWA ================= */
+loadState();
+if(S.profile){S.plan=buildWorkoutPlan();computeDerived();S.meals=buildMealPlan();}
+render();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+}
+</script>
+</body>
+</html>
